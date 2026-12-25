@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Моё Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, sans-serif; }
+  body {
+    background: #f5f5f7;
+    color: #1a1a2e;
+    padding: 20px;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    padding: 24px 20px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .header h1 { font-size: 20px; }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+  }
+  .counter { text-align: center; }
+  .counter .value { font-size: 48px; font-weight: bold; color: #764ba2; margin: 10px 0; }
+  .buttons { display: flex; gap: 10px; justify-content: center; }
+  button {
+    border: none; border-radius: 12px; padding: 12px 20px;
+    font-size: 16px; cursor: pointer; transition: transform 0.1s;
+  }
+  button:active { transform: scale(0.95); }
+  .btn-plus { background: #667eea; color: white; }
+  .btn-minus { background: #e0e0e0; color: #333; }
+  .btn-add { background: #764ba2; color: white; width: 100%; margin-top: 10px; }
+  input {
+    width: 100%; padding: 12px; border: 1px solid #ddd;
+    border-radius: 12px; font-size: 16px; outline: none;
+  }
+  input:focus { border-color: #764ba2; }
+  .note {
+    background: #f9f9ff; border-left: 4px solid #764ba2;
+    padding: 12px; border-radius: 8px; margin-top: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .note button { background: transparent; color: #e74c3c; font-size: 20px; padding: 4px 8px; }
+  .empty { color: #999; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>📱 Моё Mini App</h1>
+  </div>
+
+  <div class="card counter">
+    <div>Счётчик</div>
+    <div class="value" id="counterValue">0</div>
+    <div class="buttons">
+      <button class="btn-minus" onclick="decrement()">−</button>
+      <button class="btn-plus" onclick="increment()">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="margin-bottom:10px;font-weight:600;">📝 Заметки</div>
+    <input id="noteInput" placeholder="Введите заметку..." onkeypress="if(event.key==='Enter') addNote()">
+    <button class="btn-add" onclick="addNote()">Добавить</button>
+    <div id="notesList"></div>
+  </div>
+
+<script>
+  // Инициализация Telegram Mini App
+  const tg = window.Telegram.WebApp;
+  tg.ready();
+  tg.expand();
+
+  // Счётчик
+  let count = 0;
+  function increment() {
+    count++;
+    document.getElementById('counterValue').textContent = count;
+  }
+  function decrement() {
+    count--;
+    document.getElementById('counterValue').textContent = count;
+  }
+
+  // Заметки
+  let notes = [];
+  function addNote() {
+    const input = document.getElementById('noteInput');
+    const text = input.value.trim();
+    if (text === '') return;
+    notes.push(text);
+    input.value = '';
+    renderNotes();
+  }
+  function deleteNote(index) {
+    notes.splice(index, 1);
+    renderNotes();
+  }
+  function renderNotes() {
+    const list = document.getElementById('notesList');
+    if (notes.length === 0) {
+      list.innerHTML = '<div class="empty">Нет заметок</div>';
+      return;
+    }
+    list.innerHTML = notes.map((note, i) =>
+      `<div class="note">
+        <span>${note}</span>
+        <button onclick="deleteNote(${i})">✕</button>
+      </div>`
+    ).join('');
+  }
+  renderNotes();
+</script>
+</body>
+</html>
